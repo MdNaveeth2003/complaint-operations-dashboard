@@ -1,0 +1,16 @@
+relationship c37b2dbd-af0c-5b7c-b9e5-2ce39fc64e5e
+	fromColumn: fact_complaint.company_key
+	toColumn: dim_company.company_key
+
+relationship 9d5ddd07-b0a0-53d6-84f6-9ed2a8c28b09
+	fromColumn: fact_complaint.product_key
+	toColumn: dim_product.product_key
+
+relationship 2e84d680-f6a7-54f3-8dfa-29cbf7cce4d2
+	fromColumn: fact_complaint.issue_key
+	toColumn: dim_issue.issue_key
+
+relationship 2870fb2f-b84e-5223-b987-41e5d6f40ae6
+	fromColumn: fact_complaint.date_received
+	toColumn: dim_date.date
+

@@ -1,0 +1,32 @@
+table dim_date
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: date
+
+	column month_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column month_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_start
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "complaints"),
+				    Table = Source{[Schema="mart", Item="dim_date"]}[Data],
+				    Columns = Table.SelectColumns(Table, {"date", "month_start", "month_name"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table

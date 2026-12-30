@@ -1,0 +1,29 @@
+table dim_issue
+
+	column issue_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: issue_key
+
+	column issue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: issue
+
+	column sub_issue
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sub_issue
+
+	partition dim_issue = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "complaints"),
+				    Table = Source{[Schema="mart", Item="dim_issue"]}[Data],
+				    Columns = Table.SelectColumns(Table, {"issue_key", "issue", "sub_issue"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table

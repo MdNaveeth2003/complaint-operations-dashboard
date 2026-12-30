@@ -1,0 +1,38 @@
+table dim_product
+
+	column product_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column product
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: product
+
+	column sub_product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sub_product
+
+	column is_credit_reporting
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_credit_reporting
+
+	column 'Product name' = SWITCH(dim_product[product], "Credit reporting or other personal consumer reports", "Credit reporting", "Payday loan, title loan, personal loan, or advance loan", "Payday and personal loans", "Money transfer, virtual currency, or money service", "Money transfers and crypto", dim_product[product])
+		summarizeBy: none
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "complaints"),
+				    Table = Source{[Schema="mart", Item="dim_product"]}[Data],
+				    Columns = Table.SelectColumns(Table, {"product_key", "product", "sub_product", "is_credit_reporting"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,28 @@
+table dim_company
+
+	column company_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column company
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: company
+
+	column 'Company name' = SWITCH(dim_company[company], "SERVICER UNDER CONTRACT WITH FEDERAL STUDENT AID", "Student aid servicer (label)", "EXPERIAN INFORMATION SOLUTIONS INC.", "Experian", "TRANSUNION INTERMEDIATE HOLDINGS, INC.", "TransUnion", "EQUIFAX, INC.", "Equifax", "BANK OF AMERICA, NATIONAL ASSOCIATION", "Bank of America", "SHELLPOINT PARTNERS, LLC", "Shellpoint", "SYNCHRONY FINANCIAL", "Synchrony", "RENT RECOVERY SOLUTIONS", "Rent Recovery Solutions", "WAYPOINT RESOURCE GROUP, LLC", "Waypoint Resource Group", "FINCO SERVICES INC DBA CURRENT", "Current (Finco Services)", "KLARNA AB", "Klarna", "BLOCK, INC.", "Block (Cash App)", "LEXISNEXIS", "LexisNexis", "CAPITAL ONE FINANCIAL CORPORATION", "Capital One", dim_company[company])
+		summarizeBy: none
+
+	partition dim_company = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "complaints"),
+				    Table = Source{[Schema="mart", Item="dim_company"]}[Data],
+				    Columns = Table.SelectColumns(Table, {"company_key", "company"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table

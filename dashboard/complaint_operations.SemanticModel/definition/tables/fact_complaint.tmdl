@@ -1,0 +1,83 @@
+table fact_complaint
+
+	measure 'Complaints' = COUNTROWS(fact_complaint)
+		formatString: #,0
+
+	measure 'Late Replies' = CALCULATE([Complaints], fact_complaint[is_late] = TRUE())
+		formatString: #,0
+
+	measure 'Late Rate' = DIVIDE([Late Replies], [Complaints])
+		formatString: 0.0%
+
+	measure 'Relief Rate' = DIVIDE(CALCULATE([Complaints], fact_complaint[got_relief] = TRUE()), [Complaints])
+		formatString: 0.0%
+
+	measure 'Credit Report Share' = DIVIDE(CALCULATE([Complaints], dim_product[is_credit_reporting] = TRUE()), [Complaints])
+		formatString: 0%
+
+	column date_received
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: date_received
+
+	column company_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column product_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column issue_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: issue_key
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	column submitted_via
+		dataType: string
+		summarizeBy: none
+		sourceColumn: submitted_via
+
+	column company_response
+		dataType: string
+		summarizeBy: none
+		sourceColumn: company_response
+
+	column is_finished
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_finished
+
+	column is_late
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column got_relief
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: got_relief
+
+	partition fact_complaint = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "complaints"),
+				    Table = Source{[Schema="mart", Item="fact_complaint"]}[Data],
+				    Columns = Table.SelectColumns(Table, {"date_received", "company_key", "product_key", "issue_key", "state", "submitted_via", "company_response", "is_finished", "is_late", "got_relief"})
+				in
+				    Columns
+
+	annotation PBI_ResultType = Table
